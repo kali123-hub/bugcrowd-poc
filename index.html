@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>POC — Open Redirect Demonstration (Safe)</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:#f6f8fa; color:#0b0b0b; display:flex; align-items:center; justify-content:center; height:100vh; margin:0; }
+    .card { width: 720px; max-width:94%; background:white; border-radius:12px; box-shadow:0 6px 24px rgba(12,20,30,0.08); padding:28px; }
+    .banner { background:#ffebcc; border:1px solid #ffd59e; padding:10px 12px; border-radius:8px; margin-bottom:16px; font-weight:600; color:#663f00; }
+    h1 { margin:0 0 8px 0; font-size:20px; }
+    p { margin:6px 0 16px 0; color:#333; }
+    .fake-login { display:flex; gap:12px; align-items:center; }
+    .note { font-size:13px; color:#666; margin-top:8px; }
+    .btn { padding:10px 14px; border-radius:8px; border:0; cursor:pointer; font-weight:600; }
+    .btn-sim { background:#0366d6; color:white; }
+    .btn-cancel { background:#e6eefc; color:#0366d6; border:1px solid #cde0fb; }
+    .small { font-size:12px; color:#555; margin-top:12px; }
+    code { background:#f1f3f5; padding:2px 6px; border-radius:6px; font-size:12px; }
+  </style>
+</head>
+<body>
+  <div class="card" role="main">
+    <div class="banner">POC — SAFE DEMONSTRATION. NOT A REAL LOGIN. DO NOT USE FOR PHISHING.</div>
+
+    <h1>Open Redirect — Proof of Concept (Safe)</h1>
+    <p>This page is a deliberately non-deceptive proof-of-concept that simulates a post-auth redirect. It does not collect credentials or store data. Use this to demonstrate that an external redirect is possible when a user is sent here from the identity server.</p>
+
+    <div>
+      <strong>How to use:</strong>
+      <ol>
+        <li>Host this file on GitHub Pages or another static host (instructions below).</li>
+        <li>Open the identity redirect URL in a browser with the `returnTo` parameter set to this page's URL. Example:
+          <div class="small"><code>https://identity.bugcrowd.com/login?returnTo=https://&lt;your-gh-pages&gt;/</code></div>
+        </li>
+        <li>After the real login completes, the identity server should redirect to this page (showing that redirects are allowed).</li>
+        <li>Click <strong>Simulate Login</strong> to demonstrate a safe redirect to the `returnTo` target you provided as a query parameter (for demonstration only).</li>
+      </ol>
+    </div>
+
+    <div style="margin-top:16px;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button id="simulate" class="btn btn-sim">Simulate Login & Redirect</button>
+        <button id="cancel" class="btn btn-cancel">Cancel</button>
+      </div>
+      <div class="note" id="targetNote">Target (from <code>returnTo</code>) will be shown here.</div>
+      <div class="small">This page will <strong>not</strong> capture or transmit credentials. It exists only to demonstrate a redirect flow for security testing.</div>
+    </div>
+  </div>
+
+  <script>
+    // Safe helper: parse returnTo from query string and show it
+    function getQueryParam(name) {
+      const params = new URLSearchParams(window.location.search);
+      return params.get(name);
+    }
+
+    const returnTo = getQueryParam('returnTo') || location.origin;
+    const targetNote = document.getElementById('targetNote');
+    targetNote.innerHTML = 'Detected returnTo: <code>' + escapeHtml(returnTo) + '</code>';
+
+    document.getElementById('simulate').addEventListener('click', function () {
+      // Do not collect any input. Only redirect for demo purposes.
+      // Show confirm so the user knows they're leaving the PoC.
+      const ok = confirm('This is a safe PoC. You will now be redirected to:\\n' + returnTo + '\\n\\nDo you want to continue?');
+      if (!ok) return;
+      // Use window.location.assign to demonstrate a regular navigation redirect
+      window.location.assign(returnTo);
+    });
+
+    document.getElementById('cancel').addEventListener('click', function () {
+      alert('Demo canceled. This page is only for safe demonstration.');
+    });
+
+    // Small escape helper to prevent injection in the visible DOM
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+  </script>
+</body>
+</html>
